@@ -21,6 +21,22 @@ A lightweight, native C11 Wayland/Hyprland radial (pie) launcher daemon with a l
 
 ---
 
+## Compatibility
+
+`mypie` is built for Linux desktops running **Wayland** with a **`wlr-layer-shell`** compositor.
+
+- **Tested & primary target:** **Hyprland 0.57+** (uses Hyprland's Lua `hl.bind` / `hl.unbind` API for automatic hotkey registration and `hyprctl cursorpos` for exact cursor placement).
+- **Other `wlr-layer-shell` compositors (Sway, River, Niri, labwc, etc.):** The overlay, shader rendering, IPC, and CLI (`mypie --toggle`) use standard Wayland protocols, though automatic hotkey binding and `cursorpos` lookup currently target Hyprland.
+- **Not supported:** X11-only sessions, or compositors without `wlr-layer-shell` (e.g., stock GNOME/Mutter).
+- **Supported Linux distributions:** Any modern rolling or recent LTS distro with `meson >= 1.8.0`, `wayland >= 1.20`, `cairo`, and OpenGL ES 3.0 drivers (Mesa/NVIDIA):
+  - **Arch Linux / EndeavourOS / CachyOS** (recommended)
+  - **Fedora** (recent releases with `meson >= 1.8`)
+  - **Debian Testing/Sid & Ubuntu** (recent releases; check `meson --version` is `>= 1.8.0`)
+  - **openSUSE Tumbleweed**
+  - **NixOS / Void / Gentoo** (if not using `systemd`, autostart `mypie` from your compositor config instead)
+
+---
+
 ## Dependencies
 
 - `meson >= 1.8.0`, `ninja`, C11 compiler (`gcc` / `clang`)
@@ -28,6 +44,24 @@ A lightweight, native C11 Wayland/Hyprland radial (pie) launcher daemon with a l
 - `egl`, `glesv2` (OpenGL ES 3.0)
 - `cairo`
 - Optional runtime tools depending on your `menu.conf`: `hyprctl`, `jq`, `playerctl`, `wpctl`, `wofi`
+
+### Install Build Dependencies
+- **Arch Linux:**
+  ```sh
+  sudo pacman -S meson ninja gcc wayland wayland-protocols mesa cairo
+  ```
+- **Fedora:**
+  ```sh
+  sudo dnf install meson ninja-build gcc wayland-devel wayland-protocols-devel mesa-libEGL-devel mesa-libGLES-devel cairo-devel
+  ```
+- **Debian / Ubuntu:**
+  ```sh
+  sudo apt install meson ninja-build gcc libwayland-dev wayland-protocols libegl-dev libgles-dev libcairo2-dev
+  ```
+- **openSUSE Tumbleweed:**
+  ```sh
+  sudo zypper install meson ninja gcc wayland-devel wayland-protocols-devel Mesa-libEGL-devel Mesa-libGLESv3-devel cairo-devel
+  ```
 
 ---
 
