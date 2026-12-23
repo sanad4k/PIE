@@ -155,7 +155,14 @@ void main() {
 
 To share a shader with others, all they need is your `.frag` file (and optionally a matching `style.css` snippet). They drop it into `~/.config/mypie/themes/` and run `mypie --shader <name>`.
 
-If you submit a shader to a collection, include:
-1. `<name>.frag`
-2. A short screenshot or GIF preview
-3. Any recommended `style.css` values (like `size`, `outer-radius`, `scale`, or `#Slice:hover` colors)
+To contribute a shader to this repository, open a Pull Request adding a folder under [`community-shaders/`](community-shaders/README.md):
+
+```text
+community-shaders/<name>/
+├── <name>.frag       # required
+├── preview.png       # required (or preview.gif)
+├── style.css         # optional — recommended style.css snippet
+└── README.md         # optional — short description, author, notes
+```
+
+See [community-shaders/README.md](community-shaders/README.md) for the gallery and submission checklist.

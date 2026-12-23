@@ -68,14 +68,17 @@ A lightweight, native C11 Wayland/Hyprland radial (pie) launcher daemon with a l
 ## Build & Install
 
 ### Quick Install (with systemd user autostart)
+Run from an environment where `meson`, `ninja`, and the build dependencies above are installed:
 ```sh
 ./install.sh
 ```
 This configures and builds with Meson/Ninja, installs to `~/.local` (override with `PREFIX=/usr/local ./install.sh`), installs `mypie.service` as a systemd user unit, seeds starter configs in `~/.config/mypie/` (without overwriting existing files), and enables the daemon on login.
 
+Make sure `$PREFIX/bin` (by default `~/.local/bin`) is in your `PATH`.
+
 ### Manual Build
 ```sh
-meson setup build .
+meson setup --prefix="$HOME/.local" build .
 ninja -C build
 meson install -C build
 ```
@@ -89,6 +92,25 @@ meson install -C build
   ```lua
   hl.exec_once("mypie")
   ```
+
+### Hyprland Hotkey Setup (Recommended)
+`mypie` automatically registers the `hotkey` from `~/.config/mypie/menu.conf` at startup using `hyprctl eval`. However, **Hyprland clears runtime `hl.bind()` registrations on any config reload** — including on login if a shell (such as DMS/Quickshell) writes included `.lua` files like `colors.lua` or `layout.lua` right after `mypie` starts.
+
+To make your hotkey survive every reload, add a static bind in your Hyprland Lua config (`~/.config/hypr/hyprland.lua`, or `~/.config/hypr/dms/binds-user.lua` if using DMS):
+
+```lua
+hl.bind("mouse:275", hl.dsp.exec_cmd("mypie --toggle"))
+```
+*(If Hyprland's `PATH` doesn't include `~/.local/bin`, use the full path, e.g. `os.getenv("HOME") .. "/.local/bin/mypie --toggle"` or `"/home/<user>/.local/bin/mypie --toggle"`.)*
+
+### Quick Check & Troubleshooting
+```sh
+systemctl --user status mypie.service   # verify the daemon is running
+mypie --toggle                          # test IPC directly (bypasses hotkey)
+hyprctl binds | grep -B 4 -A 5 275      # confirm your hotkey is registered
+```
+- If `mypie --toggle` works but your hotkey doesn't, your bind was cleared by a Hyprland config reload — add the static `hl.bind(...)` above.
+- If `systemctl --user status mypie.service` shows `active (running)` with little or no log output, that's normal: `stdout` is buffered when piped to journald and flushes on exit.
 
 ---
 
@@ -122,7 +144,9 @@ All user files live in `~/.config/mypie/`:
 See [examples/menu.conf](examples/menu.conf) and [examples/style.css](examples/style.css) for starter configs.
 
 ### Custom Shaders
-Want to create and share your own `.frag` shaders? Read the full uniform contract, coordinate math, and starter template in **[SHADERS.md](SHADERS.md)**.
+Want to create your own `.frag` shader? Read the full uniform contract, coordinate math, and starter template in **[SHADERS.md](SHADERS.md)**.
+
+Want to browse or share shaders with others? Check out **[community-shaders/](community-shaders/README.md)** and open a PR with your `<name>.frag`, a preview image, and optional `style.css` snippet.
 
 ---
 
