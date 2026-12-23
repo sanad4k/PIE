@@ -136,10 +136,12 @@ Want to create and share your own `.frag` shaders? Read the full uniform contrac
 | :--- | :--- | :--- |
 | **Stack** | Native C11 + Wayland + OpenGL ES 3.0 + Cairo | Electron (Chromium + Node.js) |
 | **Processes** | Single daemon (`poll()` + `timerfd`) | Multi-process Electron app |
-| **Idle CPU** | `~0.1%` average (sleeps in `poll()`) | Low when idle |
-| **RAM (RSS)** | `~110 MB` (`112,388 KB` measured; mostly Mesa/EGL driver + Cairo) | `~100–300 MB` |
+| **Idle CPU** | `~0%` sleeping in `poll()` (`694ms` total over `4m 39s`) | Low when idle |
+| **Memory** | **`~35.6 MB`** systemd cgroup (`peak: 41.5 MB`; `~110 MB` raw RSS incl. shared Mesa/Cairo libs) | **`~100–300 MB`** |
 | **Platform** | Linux (Wayland / `wlr-layer-shell`, primary: Hyprland) | Linux, Windows, macOS |
 | **Theming** | `style.css` + live-swappable `.frag` GLSL shaders | CSS themes + GUI editor |
+
+> **Why the big memory difference?** `mypie` runs as a single native C11 process with no bundled browser runtime, using roughly **3×–8× less dedicated memory** than a typical Electron-based menu (`~36 MB` cgroup vs. `~100–300 MB`). Note that raw `RSS` tools show higher numbers because they count shared `.so` libraries (Mesa/EGL/Cairo) already mapped by other desktop processes.
 
 ---
 
