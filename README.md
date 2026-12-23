@@ -2,6 +2,10 @@
 
 A lightweight, native C11 Wayland/Hyprland radial (pie) launcher daemon with a live-swappable OpenGL ES fragment shader pipeline, Cairo label & SVG/PNG icon overlays, nested submenus, and hot-reloadable configuration.
 
+<p align="center">
+  <img src="docs/preview.png" alt="mypie radial launcher preview" width="420" />
+</p>
+
 ---
 
 ## Features
