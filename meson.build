@@ -66,7 +66,7 @@ systemd_unit = configure_file(
 )
 install_data(
   systemd_unit,
-  install_dir: get_option('prefix') / 'lib/systemd/user',
+  install_dir: get_option('datadir') / 'systemd/user',
 )
 
 # Install starter shader, example configs, and bundled icons
