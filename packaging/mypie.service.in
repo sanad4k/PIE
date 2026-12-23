@@ -1,10 +1,11 @@
 [Unit]
 Description=mypie Wayland radial launcher daemon
 PartOf=graphical-session.target
-After=graphical-session.target
+After=graphical-session.target wayland-wm@hyprland.desktop.service
 
 [Service]
 Type=simple
+ExecStartPre=/bin/sleep 2
 ExecStart=@BINDIR@/mypie
 Restart=on-failure
 RestartSec=2
