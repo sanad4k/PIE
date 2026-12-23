@@ -126,6 +126,23 @@ Want to create and share your own `.frag` shaders? Read the full uniform contrac
 
 ---
 
+## Inspiration
+
+`mypie` is inspired by [**Kando**](https://kando.menu/), an awesome cross-platform pie menu built with Electron (HTML/CSS/JS). Kando brings great UX, rich themes, and a visual editor across Linux, Windows, and macOS.
+
+`mypie` explores a smaller, native Wayland/Hyprland-first approach written in C11 with direct OpenGL ES 3.0 fragment shaders:
+
+| | `mypie` (measured locally) | Kando (typical reported) |
+| :--- | :--- | :--- |
+| **Stack** | Native C11 + Wayland + OpenGL ES 3.0 + Cairo | Electron (Chromium + Node.js) |
+| **Processes** | Single daemon (`poll()` + `timerfd`) | Multi-process Electron app |
+| **Idle CPU** | `~0.1%` average (sleeps in `poll()`) | Low when idle |
+| **RAM (RSS)** | `~110 MB` (`112,388 KB` measured; mostly Mesa/EGL driver + Cairo) | `~100–300 MB` |
+| **Platform** | Linux (Wayland / `wlr-layer-shell`, primary: Hyprland) | Linux, Windows, macOS |
+| **Theming** | `style.css` + live-swappable `.frag` GLSL shaders | CSS themes + GUI editor |
+
+---
+
 ## AI Disclosure & Project Contributions
 
 This project was built **with AI assistance** as part of learning Wayland, Linux systems programming, and C architecture.
