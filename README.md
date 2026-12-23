@@ -1,0 +1,106 @@
+# mypie
+
+A lightweight, native C11 Wayland/Hyprland radial (pie) launcher daemon with a live-swappable OpenGL ES fragment shader pipeline, Cairo label & SVG/PNG icon overlays, nested submenus, and hot-reloadable configuration.
+
+---
+
+## Features
+
+- **Low-overhead daemon:** Sleeps at 0% CPU in `poll()` across IPC, Wayland, and animation `timerfd` descriptors.
+- **Native Wayland overlay:** Fullscreen `wlr-layer-shell` net (`exclusive_zone = -1`, 1×1 `wp_viewporter`-scaled transparent buffer) with a desynced `wl_subsurface` for crisp rendering directly under the cursor.
+- **Live-swappable GPU shaders:** Drop `.frag` files into `~/.config/mypie/themes/` and switch live with `mypie --shader <name>` (safe fallback on compile errors).
+- **Smooth animations:** Damped spring pop-in on open, exponential hover easing, angular slice expansion with neighbor squeezing, outer neon glow, and cursor spotlight.
+- **Cairo text + icons:** Anti-aliased labels and SVG/PNG slice icons (`nanosvg` + `stb_image`) rendered to a cached GPU texture.
+- **Nested submenus & actions:** Supports `exec` commands (detached double-fork with `MYPIE_ORIGIN_X` / `MYPIE_ORIGIN_Y` passed for cursor-relative scripts), `shortcut` dispatch, and nested `child` submenus.
+- **CSS-inspired styling:** Configure radii, gaps, font, layout colors, hover scale, transitions, and `#SliceName:hover` overrides in `~/.config/mypie/style.css`.
+- **Hyprland Lua integration:** Automatically registers/unregisters your configured hotkey using Hyprland's Lua API (`hl.bind` / `hl.unbind`).
+
+---
+
+## Dependencies
+
+- `meson >= 1.8.0`, `ninja`, C11 compiler (`gcc` / `clang`)
+- `wayland-client`, `wayland-scanner`, `wayland-egl`
+- `egl`, `glesv2` (OpenGL ES 3.0)
+- `cairo`
+- Optional runtime tools depending on your `menu.conf`: `hyprctl`, `jq`, `playerctl`, `wpctl`, `wofi`
+
+---
+
+## Build & Install
+
+### Quick Install (with systemd user autostart)
+```sh
+./install.sh
+```
+This configures and builds with Meson/Ninja, installs to `~/.local` (override with `PREFIX=/usr/local ./install.sh`), installs `mypie.service` as a systemd user unit, seeds starter configs in `~/.config/mypie/` (without overwriting existing files), and enables the daemon on login.
+
+### Manual Build
+```sh
+meson setup build .
+ninja -C build
+meson install -C build
+```
+
+### Autostart Options
+- **systemd user service (recommended):**
+  ```sh
+  systemctl --user enable --now mypie.service
+  ```
+- **Hyprland Lua config (alternative):**
+  ```lua
+  hl.exec_once("mypie")
+  ```
+
+---
+
+## CLI Usage
+
+```sh
+mypie                      # Start the background daemon
+mypie --toggle             # Toggle the pie menu at the cursor
+mypie --reload             # Hot-reload menu.conf, style.css, and active shader
+mypie --list-shaders       # List built-in "default" + *.frag in ~/.config/mypie/themes/
+mypie --shader <name>      # Switch shader live (persists in ~/.config/mypie/active-shader)
+mypie --shader default     # Switch back to the built-in shader
+mypie --quit               # Stop the daemon cleanly
+mypie --reset              # Restart the daemon
+```
+
+---
+
+## Configuration
+
+All user files live in `~/.config/mypie/`:
+
+| File / Folder | Purpose |
+| :--- | :--- |
+| `menu.conf` | Hotkey, top-level slices, `exec`/`shortcut`/`icon`, and nested submenus |
+| `style.css` | Geometry (`size`, `inner-radius`, `outer-radius`, `gap`), fonts, colors, `scale`, `transition`, and `#Name:hover` overrides |
+| `themes/*.frag` | Custom GLSL ES 3.00 fragment shaders |
+| `icons/` | SVG or PNG icons referenced from `menu.conf` |
+| `active-shader` | Saved name/path of the currently selected shader |
+
+See [examples/menu.conf](examples/menu.conf) and [examples/style.css](examples/style.css) for starter configs.
+
+### Custom Shaders
+Want to create and share your own `.frag` shaders? Read the full uniform contract, coordinate math, and starter template in **[SHADERS.md](SHADERS.md)**.
+
+---
+
+## AI Disclosure & Project Contributions
+
+This project was built **with AI assistance** as part of learning Wayland, Linux systems programming, and C architecture.
+
+- **AI-assisted components:**
+  - **`src/render.c` (OpenGL ES / EGL GPU renderer)** and the **GLSL `.frag` shaders** (including `shaders/default.frag`, hover squeeze/spring animations, and Cairo/icon texture integration) were **primarily built with AI assistance**.
+  - Packaging scripts, documentation drafts, and parts of the bug-fixing/refactoring (such as the Wayland `poll()`/`wl_display_prepare_read()` deadlock fix and external shader hot-reload) were also assisted by AI.
+- **Personal contributions:**
+  - Project vision, radial launcher architecture, theme/shader-ecosystem design, and UX decisions (e.g., separate `menu.conf` and `style.css`, `~/.config/mypie/themes/*.frag` workflow, Kando-style sizing, slice layout, hover squeeze & spring pop-in behavior).
+  - Core learning and implementation across the Wayland layer-shell/subsurface setup, UNIX domain socket IPC (`src/ipc.c`), `poll()` + `timerfd` event loop (`src/main.c`), `menu.conf` parser (`src/pie.c`), `style.css` FSM parser design (`src/css.c`), Hyprland Lua hotkey/action integration (`src/actions.c`), custom workflow configs/scripts, SVG icon setup, and live testing/debugging on Hyprland.
+
+---
+
+## License
+
+Licensed under the **MIT + NO CLAUDE License (MITNC-1.0)** (`LicenseRef-MITNC-1.0`). See [LICENSE](LICENSE) for full terms.

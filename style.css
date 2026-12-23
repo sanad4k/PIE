@@ -1,0 +1,65 @@
+pie {
+  layout: pie;
+  size: 560;
+  inner-radius: 56;
+  outer-radius: 200;
+  gap: 6;
+  font-size: 14;
+  font-family: Sans;
+  color: #cdd6f4;
+}
+
+center {
+  background-color: #181825e6;
+  border-color: #45475a;
+  border-width: 2;
+}
+
+slice {
+  background-color: #1e1e2ed9;
+  border-color: #45475acc;
+  border-width: 1.5;
+  glow-color: #89b4fa00;
+  glow-radius: 0;
+  transition: 140;
+}
+
+slice:hover {
+  background-color: #313244f2;
+  border-color: #89b4fa;
+  glow-color: #89b4fa99;
+  glow-radius: 26;
+  scale: 1.28;
+  transition: 120;
+}
+
+#DuckDuckGo:hover {
+  border-color: #fab387;
+  glow-color: #fab387aa;
+}
+
+#Calc:hover {
+  border-color: #89dceb;
+  glow-color: #89dcebaa;
+}
+
+#Close:hover {
+  background-color: #3b1d2af2;
+  border-color: #f38ba8;
+  glow-color: #f38ba8cc;
+}
+
+#Launcher:hover {
+  border-color: #cba6f7;
+  glow-color: #cba6f7bb;
+}
+
+#Screenshot:hover {
+  border-color: #f9e2af;
+  glow-color: #f9e2afaa;
+}
+
+#Workspace:hover {
+  border-color: #89b4fa;
+  glow-color: #89b4fabb;
+}
