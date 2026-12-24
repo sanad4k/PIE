@@ -1,9 +1,9 @@
 pie {
   layout: pie;
-  scale: 1.43;
-  size: 560;
-  inner-radius: 56;
-  outer-radius: 200;
+  scale: 1.5;
+  size: 400;
+  inner-radius: 40;
+  outer-radius: 150;
   gap: 6;
   font-size: 14;
   font-family: Sans;
