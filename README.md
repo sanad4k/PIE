@@ -88,6 +88,7 @@ meson install -C build
   ```sh
   systemctl --user enable --now mypie.service
   ```
+  The unit sets `KillMode=process` so restarting `mypie.service` does not terminate apps launched from the pie menu.
 - **Hyprland Lua config (alternative):**
   ```lua
   hl.exec_once("mypie")

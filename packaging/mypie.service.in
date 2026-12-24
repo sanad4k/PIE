@@ -7,6 +7,7 @@ After=graphical-session.target wayland-wm@hyprland.desktop.service
 Type=simple
 ExecStartPre=/bin/sleep 2
 ExecStart=@BINDIR@/mypie
+KillMode=process
 Restart=on-failure
 RestartSec=2
 
