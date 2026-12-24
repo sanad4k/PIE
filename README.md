@@ -16,7 +16,7 @@ A lightweight, native C11 Wayland/Hyprland radial (pie) launcher daemon with a l
 - **Smooth animations:** Damped spring pop-in on open, exponential hover easing, angular slice expansion with neighbor squeezing, outer neon glow, and cursor spotlight.
 - **Cairo text + icons:** Anti-aliased labels and SVG/PNG slice icons (`nanosvg` + `stb_image`) rendered to a cached GPU texture.
 - **Nested submenus & actions:** Supports `exec` commands (detached double-fork with `MYPIE_ORIGIN_X` / `MYPIE_ORIGIN_Y` passed for cursor-relative scripts), `shortcut` dispatch, and nested `child` submenus.
-- **CSS-inspired styling:** Configure radii, gaps, font, layout colors, hover scale, transitions, and `#SliceName:hover` overrides in `~/.config/mypie/style.css`.
+- **CSS-inspired styling:** Configure radii, gaps, font, layout colors, global UI `scale`, hover scale, transitions, and `#SliceName:hover` overrides in `~/.config/mypie/style.css`.
 - **Hyprland Lua integration:** Automatically registers/unregisters your configured hotkey using Hyprland's Lua API (`hl.bind` / `hl.unbind`).
 
 ---
@@ -142,6 +142,22 @@ All user files live in `~/.config/mypie/`:
 | `active-shader` | Saved name/path of the currently selected shader |
 
 See [examples/menu.conf](examples/menu.conf) and [examples/style.css](examples/style.css) for starter configs.
+
+### Scaling
+To make the entire pie menu larger or smaller **without** manually recalculating `inner-radius`, `outer-radius`, `gap`, `border-width`, `font-size`, or `glow-radius`, set `scale` inside `pie { ... }` in `~/.config/mypie/style.css`:
+
+```css
+pie {
+  size: 400;
+  scale: 2;   /* 800×800 crisp physical pixels (default: 1.0) */
+}
+```
+
+- `size` is the logical canvas side; physical window and GPU buffer dimensions are `size * scale`.
+- The shader renders natively at the full physical resolution, Cairo scales text cleanly, and SVG icons are rasterized at `24 * scale` px (PNG icons remain sharp up to their native image resolution).
+- Non-positive values (`<= 0`) are ignored.
+- Per-slice `slice:hover { scale: ...; }` is independent and continues to control hover pop-out.
+- Running `mypie --reload` resizes the GPU window buffer and recenters the menu live.
 
 ### Custom Shaders
 Want to create your own `.frag` shader? Read the full uniform contract, coordinate math, and starter template in **[SHADERS.md](SHADERS.md)**.
