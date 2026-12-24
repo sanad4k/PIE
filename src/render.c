@@ -371,6 +371,19 @@ void render_invalidate_labels(struct pie_renderer *render) {
     render->gpu->last_menu = NULL;
 }
 
+void render_resize(struct pie_renderer *render, int width, int height) {
+  if (!render || !render->gpu || width <= 0 || height <= 0)
+    return;
+  if (render->width == width && render->height == height)
+    return;
+  render->width = width;
+  render->height = height;
+  if (render->gpu->egl_window) {
+    wl_egl_window_resize(render->gpu->egl_window, width, height, 0, 0);
+  }
+  render_invalidate_labels(render);
+}
+
 void render_reset_open_anim(struct pie_renderer *render) {
   if (!render || !render->gpu)
     return;
@@ -539,7 +552,7 @@ bool init_gpu_renderer(struct pie_renderer *render, struct wl_display *display,
 }
 
 static bool draw_slice_icon(cairo_t *cr, const char *path, double cx, double cy,
-                            double icon_sz) {
+                            double icon_sz, double raster_scale) {
   if (!path || path[0] == '\0')
     return false;
 
@@ -556,10 +569,15 @@ static bool draw_slice_icon(cairo_t *cr, const char *path, double cx, double cy,
       nsvgDelete(img);
       return false;
     }
-    iw = (int)icon_sz;
-    ih = (int)icon_sz;
+    double rsz = icon_sz * ((raster_scale > 0.0) ? raster_scale : 1.0);
+    iw = (int)lround(rsz);
+    ih = (int)lround(rsz);
+    if (iw < 1)
+      iw = 1;
+    if (ih < 1)
+      ih = 1;
     float scale = (img->width > 0.0f && img->height > 0.0f)
-                      ? (float)icon_sz /
+                      ? (float)iw /
                             (img->width > img->height ? img->width : img->height)
                       : 1.0f;
     rgba = calloc((size_t)iw * (size_t)ih * 4, 1);
@@ -645,14 +663,18 @@ static void update_label_texture(struct pie_renderer *render,
   cairo_paint(cr);
   cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
 
+  double ui_scale = (style->scale > 0.0) ? style->scale : 1.0;
+  cairo_save(cr);
+  cairo_scale(cr, ui_scale, ui_scale);
+
   const char *family = style->font_family ? style->font_family : "Sans";
   double fsize = (style->font_size > 0.0) ? style->font_size : 13.0;
   cairo_select_font_face(cr, family, CAIRO_FONT_SLANT_NORMAL,
                          CAIRO_FONT_WEIGHT_BOLD);
   cairo_set_font_size(cr, fsize);
 
-  double cx0 = w * 0.5;
-  double cy0 = h * 0.5;
+  double cx0 = ((double)w / ui_scale) * 0.5;
+  double cy0 = ((double)h / ui_scale) * 0.5;
   double label_r = (style->inner_radius + style->outer_radius) * 0.5;
   int count = menu->slice_count;
 
@@ -668,7 +690,7 @@ static void update_label_texture(struct pie_renderer *render,
       bool drew_icon = false;
       if (icon && icon[0] != '\0') {
         double icon_y = (name && name[0] != '\0') ? (ty - 10.0) : ty;
-        drew_icon = draw_slice_icon(cr, icon, tx, icon_y, 24.0);
+        drew_icon = draw_slice_icon(cr, icon, tx, icon_y, 24.0, ui_scale);
       }
 
       if (name && name[0] != '\0') {
@@ -698,6 +720,8 @@ static void update_label_texture(struct pie_renderer *render,
                   cy0 - (ext.height * 0.5 + ext.y_bearing));
     cairo_show_text(cr, menu->center_name);
   }
+
+  cairo_restore(cr);
 
   cairo_surface_flush(surf);
   unsigned char *pixels = cairo_image_surface_get_data(surf);
@@ -791,12 +815,13 @@ void render_next_frame(struct pie_renderer *render,
   glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
   glUseProgram(gpu->program);
 
-  glUniform1f(gpu->u_size, (float)render->width);
+  float ui_scale = (style->scale > 0.0) ? (float)style->scale : 1.0f;
+  glUniform1f(gpu->u_size, (float)render->width / ui_scale);
   glUniform1f(gpu->u_inner_radius, (float)style->inner_radius);
   glUniform1f(gpu->u_outer_radius, (float)style->outer_radius);
   glUniform1f(gpu->u_gap, (float)style->gap);
   glUniform1i(gpu->u_slice_count, menu->slice_count);
-  glUniform2f(gpu->u_mouse, mouse_dx, mouse_dy);
+  glUniform2f(gpu->u_mouse, mouse_dx / ui_scale, mouse_dy / ui_scale);
   float open_t = (float)(now - gpu->open_time_s);
   if (open_t < 0.0f)
     open_t = 0.0f;

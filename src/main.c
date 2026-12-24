@@ -27,6 +27,17 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+static double get_ui_scale(const struct pie_style *style) {
+  return (style && style->scale > 0.0) ? style->scale : 1.0;
+}
+
+static int calc_phys_size(const struct pie_style *style) {
+  double sc = get_ui_scale(style);
+  int base = (style && style->size > 0) ? style->size : 400;
+  int phys = (int)lround((double)base * sc);
+  return (phys > 0) ? phys : 400;
+}
+
 static void update_hover(struct way_utils *wl) {
   wl->mouse_dx = wl->cursor_x - wl->origin_x;
   wl->mouse_dy = wl->cursor_y - wl->origin_y;
@@ -579,8 +590,10 @@ int main(int argc, char *argv[]) {
 
   struct pie_content *active_menu = &pie;
   struct way_utils wl = {0};
-  wl.inner_radius = pieStyle.inner_radius;
-  wl.size = pieStyle.size;
+  double ui_scale = get_ui_scale(&pieStyle);
+  int phys_size = calc_phys_size(&pieStyle);
+  wl.inner_radius = pieStyle.inner_radius * ui_scale;
+  wl.size = phys_size;
   wl.slice_count = active_menu->slice_count;
   wl.hovered = -1;
   if (!init_wayland(&wl)) {
@@ -615,8 +628,8 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  if (init_gpu_renderer(&renderer, wl.display, wl.sub_surface, pieStyle.size,
-                        pieStyle.size) == false) {
+  if (init_gpu_renderer(&renderer, wl.display, wl.sub_surface, phys_size,
+                        phys_size) == false) {
     render_cleanup(&renderer);
     return 1;
   }
@@ -756,7 +769,9 @@ int main(int argc, char *argv[]) {
             wl.is_open = true;
             active_menu = &pie;
             wl.slice_count = active_menu->slice_count;
-            wl.size = pieStyle.size;
+            wl.inner_radius = pieStyle.inner_radius * get_ui_scale(&pieStyle);
+            wl.size = calc_phys_size(&pieStyle);
+            render_resize(&renderer, wl.size, wl.size);
             wl.positioned = false;
             wl.just_entered = false;
             wl.hovered = -1;
@@ -842,8 +857,9 @@ int main(int argc, char *argv[]) {
           readConfig(&pie);
           readstyle(&pieStyle, &pie);
           active_menu = &pie;
-          wl.inner_radius = pieStyle.inner_radius;
-          wl.size = pieStyle.size;
+          wl.inner_radius = pieStyle.inner_radius * get_ui_scale(&pieStyle);
+          wl.size = calc_phys_size(&pieStyle);
+          render_resize(&renderer, wl.size, wl.size);
           wl.slice_count = active_menu->slice_count;
           wl.hovered = -1;
           if (load_active_shader(active_shader, sizeof(active_shader))) {
@@ -853,6 +869,11 @@ int main(int argc, char *argv[]) {
           }
           render_invalidate_labels(&renderer);
           if (wl.is_open && wl.positioned) {
+            int half = (wl.size > 0) ? (wl.size / 2) : 200;
+            wl_subsurface_set_position(wl.subsurface,
+                                       (int32_t)(wl.origin_x - half),
+                                       (int32_t)(wl.origin_y - half));
+            wl_surface_commit(wl.parent_surface);
             update_hover(&wl);
             render_next_frame(&renderer, active_menu, &pieStyle, wl.hovered,
                               (float)wl.mouse_dx, (float)wl.mouse_dy);

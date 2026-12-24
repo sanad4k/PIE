@@ -22,6 +22,7 @@ void render_next_frame(struct pie_renderer *render,
                        int hovered, float mouse_dx, float mouse_dy);
 bool render_reload_shader(struct pie_renderer *render, const char *shader_spec);
 void render_invalidate_labels(struct pie_renderer *render);
+void render_resize(struct pie_renderer *render, int width, int height);
 void render_reset_open_anim(struct pie_renderer *render);
 void render_clear_frame(struct pie_renderer *render);
 void render_cleanup(struct pie_renderer *render);

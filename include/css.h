@@ -86,6 +86,7 @@ struct pie_style {
   double item_width;           /* box width for ring shapes (px) */
   double item_height;          /* box height for ring shapes (px) */
   double font_size;            /* default label font size (px) */
+  double scale;                /* overall UI scale multiplier (default 1.0) */
   char *font_family;           /* font-family (e.g. "Sans", "JetBrainsMono") */
   char *shader;                /* optional external .frag shader filename/path */
 

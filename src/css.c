@@ -124,6 +124,7 @@ static void css_set_defaults(struct pie_style *pie) {
   pie->layout = PIE_LAYOUT_PIE;
   pie->shape = SLICE_SHAPE_PILL;
   pie->size = 400;
+  pie->scale = 1.0;
   pie->inner_radius = 40.0;
   pie->outer_radius = 160.0;
   pie->flick_radius = 190.0;
@@ -257,6 +258,10 @@ static void apply_property(struct pie_style *pie, bool is_global,
       int s = (int)strtol(val, NULL, 10);
       if (s > 0)
         pie->size = s;
+    } else if (strcmp(prop, "scale") == 0) {
+      double sc = strtod(val, NULL);
+      if (sc > 0.0)
+        pie->scale = sc;
     }
     return;
   }
